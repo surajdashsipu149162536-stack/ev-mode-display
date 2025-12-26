@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EV Battery Simulation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  background:#0f172a;
+  color:white;
+  font-family:Arial;
+  margin:0;
+  padding:15px;
+}
+h1,h2 { text-align:center; color:#38bdf8; }
+
+.card {
+  background:#020617;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+
+select,button {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  font-size:16px;
+}
+
+button {
+  background:#38bdf8;
+  border:none;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.status {
+  font-size:18px;
+  font-weight:bold;
+  text-align:center;
+  margin-top:10px;
+}
+
+canvas {
+  background:white;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>EV Battery Performance Simulation</h1>
+<h2>Tesla Model 3 – Long Range</h2>
+
+<div class="card">
+<p><b>Battery Capacity:</b> 75 kWh</p>
+<p><b>Cooling System:</b> Liquid Cooling</p>
+<p><b>Motor:</b> PMSM</p>
+</div>
+
+<div class="card">
+<label><b>Select Motor Load</b></label>
+<select id="load">
+  <option value="1">Low Load</option>
+  <option value="2">Medium Load</option>
+  <option value="3">High Load</option>
+</select>
+
+<button onclick="startSimulation()">Start Simulation</button>
+
+<p>Battery Temperature: <b><span id="temp">30</span> °C</b></p>
+<p>Battery Health (SoH): <b><span id="soh">100</span> %</b></p>
+<div class="status" id="status">Status: Normal</div>
+</div>
+
+<div class="card">
+<canvas id="chart"></canvas>
+</div>
+
+<script>
+let temperature = 30;
+let soh = 100;
+let time = 0;
+let interval;
+
+const tempData = [];
+const sohData = [];
+const timeData = [];
+
+const ctx = document.getElementById("chart").getContext("2d");
+const chart = new Chart(ctx,{
+  type:"line",
+  data:{
+    labels:timeData,
+    datasets:[
+      { label:"Temperature (°C)", data:tempData, borderColor:"red", fill:false },
+      { label:"State of Health (%)", data:sohData, borderColor:"green", fill:false }
+    ]
+  }
+});
+
+function startSimulation(){
+  clearInterval(interval);
+  interval = setInterval(simulate,1000);
+}
+
+function simulate(){
+  let load = parseInt(document.getElementById("load").value);
+
+  temperature += load * 1.5;
+  soh -= temperature * 0.002;
+
+  if(temperature > 70) temperature = 70;
+  if(soh < 60) soh = 60;
+
+  document.getElementById("temp").innerText = temperature.toFixed(1);
+  document.getElementById("soh").innerText = soh.toFixed(1);
+
+  let status = "Normal";
+  if(temperature > 45) status = "Warning";
+  if(temperature > 60) status = "Critical";
+
+  document.getElementById("status").innerText = "Status: " + status;
+
+  time++;
+  timeData.push(time);
+  tempData.push(temperature);
+  sohData.push(soh);
+
+  chart.update();
+}
+</script>
+
+</body>
+</html>
